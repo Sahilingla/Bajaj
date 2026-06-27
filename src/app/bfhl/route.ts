@@ -158,7 +158,13 @@ export async function POST(req: NextRequest) {
     componentWithOrder.sort((a, b) => a.minIndex - b.minIndex);
 
     // 4. Build Tree / Detect Cycles for each Component
-    const hierarchies: any[] = [];
+    interface HierarchyItem {
+      root: string;
+      tree: Record<string, unknown>;
+      depth?: number;
+      has_cycle?: boolean;
+    }
+    const hierarchies: HierarchyItem[] = [];
     let total_trees = 0;
     let total_cycles = 0;
     let maxDepth = -1;
@@ -174,11 +180,11 @@ export async function POST(req: NextRequest) {
     }
 
     // Helper functions for trees
-    function buildTreeObject(node: string): any {
+    function buildTreeObject(node: string): Record<string, unknown> {
       const childrenSet = directed_adj.get(node);
       if (!childrenSet || childrenSet.size === 0) return {};
       const children = Array.from(childrenSet).sort();
-      const treeObj: any = {};
+      const treeObj: Record<string, unknown> = {};
       for (const child of children) {
         treeObj[child] = buildTreeObject(child);
       }
@@ -255,10 +261,11 @@ export async function POST(req: NextRequest) {
     };
 
     return NextResponse.json(response, { headers });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("API Error:", error);
+    const message = error instanceof Error ? error.message : String(error);
     return NextResponse.json(
-      { error: "Internal server error: " + error.message },
+      { error: "Internal server error: " + message },
       { status: 500, headers }
     );
   }

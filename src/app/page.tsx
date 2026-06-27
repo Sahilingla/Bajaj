@@ -100,7 +100,7 @@ export default function Home() {
     setError(null);
 
     // Parse input
-    let requestData: any = null;
+    let requestData: { data: string[] } | null = null;
     const trimmedInput = inputText.trim();
 
     if (!trimmedInput) {
@@ -121,7 +121,7 @@ export default function Home() {
           throw new Error("JSON must have a 'data' array of strings.");
         }
       }
-    } catch (err: any) {
+    } catch {
       // Fallback: Parse comma-separated or newline-separated strings
       const items = trimmedInput
         .split(/,|\n/)
@@ -168,9 +168,10 @@ export default function Home() {
       } else {
         setActiveTab("metadata");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.message || "Failed to contact the API. Please ensure the server is running.");
+      const message = err instanceof Error ? err.message : String(err);
+      setError(message || "Failed to contact the API. Please ensure the server is running.");
     } finally {
       setIsLoading(false);
     }
